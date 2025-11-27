@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prisma - Soluzione in Arrivo</title>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+    <div class="coming-soon-container">
+        <img src="../../LOGOTIPO_PRISMA_BIANCO (3).svg" alt="Prisma" class="coming-soon-logo">
+        <h1 id="sector-name">Soluzione in Arrivo</h1>
+        <p>Stiamo lavorando per portarti la migliore soluzione gestionale per questo settore.</p>
+        <a href="../../index.html" class="btn btn-primary">Torna alla Home</a>
+    </div>
+
+    <script>
+        // Get sector from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const sector = urlParams.get('sector');
+        
+        const sectorNames = {
+            'sport': 'Sport e Fitness',
+            'logistica': 'Logistica e Trasporti',
+            'commercio': 'Commercio',
+            'professionali': 'Servizi Professionali',
+            'salute': 'Salute e Benessere',
+            'formazione': 'Centri di Formazione',
+            'manifattura': 'Manifattura'
+        };
+        
+        if (sector && sectorNames[sector]) {
+            document.getElementById('sector-name').textContent = sectorNames[sector];
+        }
+    </script>
+</body>
+</html>

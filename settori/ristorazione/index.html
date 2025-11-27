@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prisma - Gestionale Ristorazione</title>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+    <div class="demo-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../../LOGOTIPO_PRISMA_BIANCO (3).svg" alt="Prisma" class="logo-sidebar">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Moduli</div>
+                    <a class="nav-item active" data-module="prenotazioni">Sistema Prenotazioni</a>
+                    <a class="nav-item" data-module="menu">Menu Digitale</a>
+                    <a class="nav-item" data-module="ordini">Gestione Ordini</a>
+                    <a class="nav-item" data-module="fidelity">Programma Fedeltà</a>
+                    <a class="nav-item" data-module="personale">Gestione Personale</a>
+                    <a class="nav-item" data-module="magazzino">Controllo Magazzino</a>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="../../index.html" class="back-home">← Torna alla Home</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="top-bar">
+                <h1 id="module-title">Sistema Prenotazioni</h1>
+                <div class="top-bar-actions">
+                    <button class="btn btn-sm btn-secondary" id="btn-visualizzazione-utente">Visualizzazione Utente</button>
+                </div>
+            </div>
+            
+            <div class="content-area" id="content-area">
+                <!-- Content will be loaded dynamically -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-nuova-prenotazione" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Nuova Prenotazione</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-prenotazione">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Nome Cliente</label>
+                            <input type="text" name="nome" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Telefono</label>
+                            <input type="tel" name="telefono" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Data</label>
+                            <input type="date" name="data" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ora</label>
+                            <input type="time" name="ora" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">N. Persone</label>
+                            <input type="number" name="persone" class="form-input" min="1" max="20" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tavolo</label>
+                            <select name="tavolo" class="form-select" required>
+                                <option value="">Seleziona tavolo</option>
+                                <option value="1">Tavolo 1 (2 posti)</option>
+                                <option value="2">Tavolo 2 (4 posti)</option>
+                                <option value="3">Tavolo 3 (4 posti)</option>
+                                <option value="4">Tavolo 4 (6 posti)</option>
+                                <option value="5">Tavolo 5 (8 posti)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Note</label>
+                        <textarea name="note" class="form-textarea"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Annulla</button>
+                <button class="btn btn-primary" onclick="salvaPrenotazione()">Conferma Prenotazione</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-nuovo-piatto" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Nuovo Piatto</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-piatto">
+                    <div class="form-group">
+                        <label class="form-label">Foto Piatto</label>
+                        <div style="display: flex; gap: 12px; align-items: start;">
+                            <div id="preview-foto-nuovo-piatto" style="flex-shrink: 0; width: 120px; height: 120px; border: 2px dashed var(--color-border); border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f9f9f9;">
+                                <span style="color: #999; font-size: 0.85rem; text-align: center; padding: 8px;">Nessuna foto</span>
+                            </div>
+                            <div style="flex: 1;">
+                                <input type="file" id="input-foto-nuovo-piatto" accept="image/*" class="form-input" style="margin-bottom: 8px;" onchange="previewFotoNuovoPiatto(event)">
+                                <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin: 0;">Carica un'immagine del piatto (opzionale)</p>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="rimuoviFotoNuovoPiatto()" style="margin-top: 8px;">Rimuovi Foto</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nome Piatto</label>
+                        <input type="text" name="nome" class="form-input" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Categoria</label>
+                            <select name="categoria" class="form-select" required>
+                                <option value="">Seleziona categoria</option>
+                                <option value="Antipasti">Antipasti</option>
+                                <option value="Primi">Primi</option>
+                                <option value="Secondi">Secondi</option>
+                                <option value="Contorni">Contorni</option>
+                                <option value="Dessert">Dessert</option>
+                                <option value="Bevande">Bevande</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Prezzo (€)</label>
+                            <input type="number" name="prezzo" class="form-input" step="0.50" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Descrizione</label>
+                        <textarea name="descrizione" class="form-textarea"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Allergeni</label>
+                        <input type="text" name="allergeni" class="form-input" placeholder="es. glutine, lattosio">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                
+                <button class="btn btn-primary" onclick="salvaPiatto()">Aggiungi Piatto</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-nuovo-ordine" class="modal-overlay">
+        <div class="modal" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Nuovo Ordine</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-ordine">
+                    <div class="form-group">
+                        <label class="form-label">Tavolo</label>
+                        <select id="ordine-tavolo" name="tavolo" class="form-select" required>
+                            <option value="">Seleziona tavolo</option>
+                            <option value="1">Tavolo 1</option>
+                            <option value="2">Tavolo 2</option>
+                            <option value="3">Tavolo 3</option>
+                            <option value="4">Tavolo 4</option>
+                            <option value="5">Tavolo 5</option>
+                            <option value="6">Tavolo 6</option>
+                            <option value="7">Tavolo 7</option>
+                            <option value="8">Tavolo 8</option>
+                            <option value="9">Tavolo 9</option>
+                            <option value="10">Tavolo 10</option>
+                        </select>
+                    </div>
+
+                    <!-- Sezione Antipasti -->
+                    <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--color-border);">
+                        <h3 style="margin: 0 0 16px 0; font-size: 1.1rem; color: var(--color-accent);">Antipasti</h3>
+                        <div id="ordine-antipasti" class="ordine-categoria"></div>
+                    </div>
+
+                    <!-- Sezione Primi -->
+                    <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--color-border);">
+                        <h3 style="margin: 0 0 16px 0; font-size: 1.1rem; color: var(--color-accent);">Primi</h3>
+                        <div id="ordine-primi" class="ordine-categoria"></div>
+                    </div>
+
+                    <!-- Sezione Secondi -->
+                    <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--color-border);">
+                        <h3 style="margin: 0 0 16px 0; font-size: 1.1rem; color: var(--color-accent);">Secondi</h3>
+                        <div id="ordine-secondi" class="ordine-categoria"></div>
+                    </div>
+
+                    <!-- Sezione Contorni -->
+                    <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--color-border);">
+                        <h3 style="margin: 0 0 16px 0; font-size: 1.1rem; color: var(--color-accent);">Contorni</h3>
+                        <div id="ordine-contorni" class="ordine-categoria"></div>
+                    </div>
+
+                    <!-- Sezione Dessert -->
+                    <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--color-border);">
+                        <h3 style="margin: 0 0 16px 0; font-size: 1.1rem; color: var(--color-accent);">Dessert</h3>
+                        <div id="ordine-dessert" class="ordine-categoria"></div>
+                    </div>
+
+                    <!-- Sezione Bevande -->
+                    <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--color-border);">
+                        <h3 style="margin: 0 0 16px 0; font-size: 1.1rem; color: var(--color-accent);">Bevande</h3>
+                        <div id="ordine-bevande" class="ordine-categoria"></div>
+                    </div>
+
+                    <!-- Riepilogo Ordine -->
+                    <div style="margin-top: 24px; padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid var(--color-accent);">
+                        <h3 style="margin: 0 0 12px 0; font-size: 1.1rem;">Riepilogo Ordine</h3>
+                        <div id="riepilogo-ordine" style="margin-bottom: 16px; max-height: 200px; overflow-y: auto;">
+                            <p style="color: var(--color-text-secondary); margin: 0;">Nessun piatto selezionato</p>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 2px solid #dee2e6;">
+                            <strong style="font-size: 1.2rem;">TOTALE:</strong>
+                            <strong id="totale-ordine" style="font-size: 1.4rem; color: var(--color-accent);">€0.00</strong>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label class="form-label">Note per la cucina</label>
+                        <textarea id="ordine-note" name="note" class="form-textarea" rows="3" placeholder="Eventuali note o richieste speciali..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+               
+                <button class="btn btn-primary" onclick="salvaOrdine()">Conferma Ordine</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-dettaglio-piatto" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Dettagli Piatto</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-dettaglio-piatto">
+                    <input type="hidden" name="id" id="dettaglio-piatto-id">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Foto Piatto</label>
+                        <div style="display: flex; gap: 12px; align-items: start;">
+                            <div id="preview-foto-piatto" style="flex-shrink: 0; width: 120px; height: 120px; border: 2px dashed var(--color-border); border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f9f9f9;">
+                                <span style="color: #999; font-size: 0.85rem; text-align: center; padding: 8px;">Nessuna foto</span>
+                            </div>
+                            <div style="flex: 1;">
+                                <input type="file" id="input-foto-piatto" accept="image/*" class="form-input" style="margin-bottom: 8px;" onchange="previewFotoPiatto(event)">
+                                <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin: 0;">Carica un'immagine del piatto (opzionale)</p>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="rimuoviFotoPiatto()" style="margin-top: 8px;">Rimuovi Foto</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nome Piatto</label>
+                        <input type="text" name="nome" id="dettaglio-piatto-nome" class="form-input" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Categoria</label>
+                            <select name="categoria" id="dettaglio-piatto-categoria" class="form-select" required>
+                                <option value="Antipasti">Antipasti</option>
+                                <option value="Primi">Primi</option>
+                                <option value="Secondi">Secondi</option>
+                                <option value="Contorni">Contorni</option>
+                                <option value="Dessert">Dessert</option>
+                                <option value="Bevande">Bevande</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Prezzo (€)</label>
+                            <input type="number" name="prezzo" id="dettaglio-piatto-prezzo" class="form-input" step="0.50" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Descrizione</label>
+                        <textarea name="descrizione" id="dettaglio-piatto-descrizione" class="form-textarea"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Disponibilità</label>
+                        <label class="switch">
+                            <input type="checkbox" id="dettaglio-piatto-disponibile">
+                            <span class="slider"></span>
+                        </label>
+                        <span id="dettaglio-piatto-disponibile-label" style="margin-left: 12px; font-weight: 500;"></span>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                
+                <button class="btn btn-primary" onclick="salvaDettagliPiatto()">Salva Modifiche</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- USER VIEW MODALS -->
+    <div id="modal-menu-utente" class="modal-overlay">
+        <div class="modal user-view-modal">
+            <div class="user-view-header">
+                🔍 Visualizzazione Utente - Menu Digitale
+            </div>
+            <div class="modal-header" style="position: relative; display: flex; align-items: center; justify-content: center;">
+                <div style="position: absolute; left: 24px; top: 50%; transform: translateY(-50%); padding: 8px 18px; background: #f5f5f5; border-radius: 8px; font-size: 1rem; font-weight: 600; color: #666;">
+                    Il Tuo Logo
+                </div>
+                <h2 class="modal-title" style="margin: 0;">Il Nostro Menu</h2>
+                <button class="modal-close" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%);">×</button>
+            </div>
+            <div class="modal-body" id="menu-utente-content">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-prenotazione-utente" class="modal-overlay">
+        <div class="modal modal-prenotazione-utente">
+            <div class="modal-header" style="border-bottom: 1px solid var(--color-border); padding: 16px 24px; position: relative; display: flex; align-items: center; justify-content: center;">
+                <div style="position: absolute; left: 24px; top: 50%; transform: translateY(-50%); padding: 8px 18px; background: #f5f5f5; border-radius: 8px; font-size: 1rem; font-weight: 600; color: #666;">
+                    Il Tuo Logo
+                </div>
+                <h2 class="modal-title" style="margin: 0;">Prenota un Tavolo</h2>
+                <button class="modal-close" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%);">×</button>
+            </div>
+            <div class="modal-body" id="modal-prenotazione-utente-body">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-fidelity-utente" class="modal-overlay">
+        <div class="modal user-view-modal">
+            <div class="user-view-header">
+                🔍 Visualizzazione Utente - Programma Fedeltà
+            </div>
+            <div class="modal-header">
+                <h2 class="modal-title">La Tua Carta Fedeltà</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="fidelity-card-utente">
+                    <div class="fidelity-card-header">
+                        <div class="fidelity-livello">Livello 3</div>
+                        <div style="text-align: right; opacity: 0.9;">
+                            <div style="font-size: 0.85rem;">ID Cliente</div>
+                            <div style="font-weight: 600;">#12345</div>
+                        </div>
+                    </div>
+                    <div class="fidelity-punti-grande">250</div>
+                    <div class="fidelity-punti-label">Punti Fedeltà</div>
+                    <div style="margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid rgba(255,255,255,0.3);">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span>Visite totali:</span>
+                            <strong>15</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-top: 8px;">
+                            <span>Prossimo livello:</span>
+                            <strong>150 punti</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fidelity-vantaggi">
+                    <h4>I Tuoi Vantaggi</h4>
+                    <ul>
+                        <li>✓ 2 punti ogni €2 spesi</li>
+                        <li>✓ Sconto del 10% sul compleanno</li>
+                        <li>✓ Tavolo riservato disponibile</li>
+                        <li>✓ Benvenuto con aperitivo offerto</li>
+                        <li>✓ Eventi esclusivi</li>
+                    </ul>
+                </div>
+
+                <div style="margin-top: var(--spacing-md); text-align: center;">
+                    <button class="btn btn-primary" onclick="Toast.show('QR Code generato per il check-in', 'success')">
+                        Mostra QR Code
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Allergene -->
+    <div id="modal-allergene" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="titolo-modal-allergene">Aggiungi Allergene</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-allergene">
+                    <input type="hidden" id="allergene-index" value="-1">
+                    <div class="form-group">
+                        <label class="form-label">Nome Allergene</label>
+                        <input type="text" id="allergene-nome" class="form-input" placeholder="es. Glutine, Lattosio, Uova..." required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Descrizione</label>
+                        <textarea id="allergene-descrizione" class="form-textarea" rows="3" placeholder="Dove è presente questo allergene..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                
+                <button class="btn btn-primary" onclick="salvaAllergene()">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Avviso -->
+    <div id="modal-avviso" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="titolo-modal-avviso">Aggiungi Avviso</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-avviso">
+                    <input type="hidden" id="avviso-index" value="-1">
+                    <div class="form-group">
+                        <label class="form-label">Testo Avviso</label>
+                        <input type="text" id="avviso-testo" class="form-input" placeholder="es. I prezzi sono da intendersi IVA inclusa" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                
+                <button class="btn btn-primary" onclick="salvaAvviso()">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Dettaglio Ordine -->
+    <div id="modal-dettaglio-ordine" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Dettagli Ordine</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body" id="dettaglio-ordine-content">
+                <!-- Contenuto caricato dinamicamente -->
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Dettaglio Cliente -->
+    <div id="modal-dettaglio-cliente" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="titolo-dettaglio-cliente">Dettagli Cliente</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body" id="dettaglio-cliente-content">
+                <!-- Contenuto caricato dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Riscatta Premio -->
+    <div id="modal-riscatta-premio" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="titolo-riscatta-premio">Riscatta Premio</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body" id="riscatta-premio-content">
+                <!-- Contenuto caricato dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Annulla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuovo Cliente -->
+    <div id="modal-nuovo-cliente" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Nuovo Cliente Fedeltà</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-nuovo-cliente">
+                    <div class="form-group">
+                        <label class="form-label">Nome Completo</label>
+                        <input type="text" name="nome" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Telefono</label>
+                        <input type="tel" name="telefono" class="form-input" placeholder="333-1234567" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="salvaCliente()">Registra Cliente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Modifica Premio -->
+    <div id="modal-modifica-premio" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="titolo-modifica-premio">Modifica Premio</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-modifica-premio">
+                    <input type="hidden" id="premio-id" value="">
+                    <div class="form-group">
+                        <label class="form-label">Nome Premio</label>
+                        <input type="text" id="premio-nome" name="nome" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Descrizione</label>
+                        <textarea id="premio-descrizione" name="descrizione" class="form-textarea" rows="3" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Punti Richiesti</label>
+                            <input type="number" id="premio-punti" name="puntiRichiesti" class="form-input" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Categoria</label>
+                            <select id="premio-categoria" name="categoria" class="form-select" required>
+                                <option value="Bevande">Bevande</option>
+                                <option value="Cibo">Cibo</option>
+                                <option value="Sconto">Sconto</option>
+                                <option value="Speciale">Speciale</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none;">
+                            <input type="checkbox" id="premio-disponibile" name="disponibile" style="width: 20px; height: 20px; cursor: pointer;">
+                            <span style="font-size: 1.05rem; font-weight: 500;">Premio disponibile</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-error" onclick="eliminaPremioModal()">Elimina</button>
+                <button class="btn btn-primary" onclick="aggiornaPremio()">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuovo Premio -->
+    <div id="modal-nuovo-premio" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Nuovo Premio</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-nuovo-premio">
+                    <div class="form-group">
+                        <label class="form-label">Nome Premio</label>
+                        <input type="text" name="nome" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Descrizione</label>
+                        <textarea name="descrizione" class="form-textarea" rows="3" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Punti Richiesti</label>
+                            <input type="number" name="puntiRichiesti" class="form-input" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Categoria</label>
+                            <select name="categoria" class="form-select" required>
+                                <option value="Bevande">Bevande</option>
+                                <option value="Cibo">Cibo</option>
+                                <option value="Sconto">Sconto</option>
+                                <option value="Speciale">Speciale</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="salvaPremio()">Crea Premio</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Modifica Livello -->
+    <div id="modal-modifica-livello" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="titolo-modifica-livello">Modifica Livello</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-modifica-livello">
+                    <input type="hidden" id="livello-id" value="">
+                    <div class="form-group">
+                        <label class="form-label">Nome Livello</label>
+                        <input type="text" id="livello-nome" name="nome" class="form-input" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Punti Minimo</label>
+                            <input type="number" id="livello-punti-min" name="puntiMin" class="form-input" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Punti Massimo</label>
+                            <input type="number" id="livello-punti-max" name="puntiMax" class="form-input" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Colore</label>
+                        <input type="color" id="livello-colore" name="colore" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Vantaggi (uno per riga)</label>
+                        <textarea id="livello-vantaggi" name="vantaggi" class="form-textarea" rows="6" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-error" onclick="eliminaLivelloModal()">Elimina</button>
+                <button class="btn btn-primary" onclick="aggiornaLivello()">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuovo Livello -->
+    <div id="modal-nuovo-livello" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Nuovo Livello Fedeltà</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-nuovo-livello">
+                    <div class="form-group">
+                        <label class="form-label">Nome Livello</label>
+                        <input type="text" name="nome" class="form-input" placeholder="Es: Diamond" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Punti Minimo</label>
+                            <input type="number" name="puntiMin" class="form-input" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Punti Massimo</label>
+                            <input type="number" name="puntiMax" class="form-input" min="0" placeholder="9999 per infinito" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Colore</label>
+                        <input type="color" name="colore" class="form-input" value="#4CAF50" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Vantaggi (uno per riga)</label>
+                        <textarea name="vantaggi" class="form-textarea" rows="5" placeholder="Inserisci un vantaggio per riga" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="salvaLivello()">Crea Livello</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuovo Dipendente -->
+    <div id="modal-nuovo-dipendente" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Nuovo Dipendente</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-nuovo-dipendente">
+                    <div class="form-group">
+                        <label class="form-label">Nome Completo</label>
+                        <input type="text" name="nome" class="form-input" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Ruolo</label>
+                            <select name="ruolo" class="form-select" required>
+                                <option value="">Seleziona ruolo</option>
+                                <option value="Cameriere">Cameriere</option>
+                                <option value="Chef">Chef</option>
+                                <option value="Sous Chef">Sous Chef</option>
+                                <option value="Barista">Barista</option>
+                                <option value="Lavapiatti">Lavapiatti</option>
+                                <option value="Manager">Manager</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Turno</label>
+                            <select name="turno" class="form-select" required>
+                                <option value="">Seleziona turno</option>
+                                <option value="Pranzo">Pranzo</option>
+                                <option value="Serale">Serale</option>
+                                <option value="Entrambi">Entrambi</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Telefono</label>
+                            <input type="tel" name="telefono" class="form-input" placeholder="333-1234567" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-input" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="salvaDipendente()">Aggiungi Dipendente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuovo Prodotto -->
+    <div id="modal-nuovo-prodotto" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Nuovo Prodotto</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-nuovo-prodotto">
+                    <div class="form-group">
+                        <label class="form-label">Nome Prodotto</label>
+                        <input type="text" name="prodotto" class="form-input" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Categoria</label>
+                            <select name="categoria" class="form-select" required>
+                                <option value="">Seleziona categoria</option>
+                                <option value="Pasta">Pasta</option>
+                                <option value="Verdure">Verdure</option>
+                                <option value="Carni">Carni</option>
+                                <option value="Pesce">Pesce</option>
+                                <option value="Formaggi">Formaggi</option>
+                                <option value="Condimenti">Condimenti</option>
+                                <option value="Bevande">Bevande</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fornitore</label>
+                            <input type="text" name="fornitore" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Quantità</label>
+                            <input type="number" name="quantita" class="form-input" min="0" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Unità di Misura</label>
+                            <select name="unitaMisura" class="form-select" required>
+                                <option value="">Seleziona</option>
+                                <option value="kg">kg</option>
+                                <option value="lt">lt</option>
+                                <option value="pz">pz</option>
+                                <option value="bottiglie">bottiglie</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Soglia Scorte Basse</label>
+                            <input type="number" name="sogliaBassa" class="form-input" min="0" step="0.1" placeholder="Es: 15" required>
+                            <small style="color: var(--color-text-secondary); font-size: 0.85rem;">Avviso quando le scorte scendono sotto questa soglia</small>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Soglia Scorte Critiche</label>
+                            <input type="number" name="sogliaCritica" class="form-input" min="0" step="0.1" placeholder="Es: 5" required>
+                            <small style="color: var(--color-text-secondary); font-size: 0.85rem;">Avviso critico quando le scorte scendono sotto questa soglia</small>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Data di Scadenza</label>
+                        <input type="date" name="scadenza" class="form-input" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="salvaProdotto()">Aggiungi Prodotto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prisma AI Widget Container (will be populated by prisma-ai.js) -->
+    <div id="prisma-ai-container"></div>
+
+    <!-- Prisma AI Floating Button -->
+    <button id="prisma-ai-toggle" class="prisma-ai-fab" title="Apri Prisma AI">
+        <svg class="ai-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <path d="M8 10h.01M12 10h.01M16 10h.01"></path>
+        </svg>
+        <span class="ai-badge">AI</span>
+        <div class="prisma-ai-fab-pulse"></div>
+    </button>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="../../js/components.js"></script>
+    <script src="prisma-ai.js"></script>
+    <script src="ristorazione.js"></script>
+</body>
+</html>

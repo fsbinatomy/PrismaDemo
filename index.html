@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prisma - Costruiamo il tuo futuro digitale</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="home-container">
+        <!-- Decorative Icons -->
+        <div class="deco-icon deco-brain">
+            <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M60 20C45 20 35 30 35 45C35 50 36 54 38 58C32 62 28 69 28 77C28 89 37 99 49 100C51 105 55 108 60 108C65 108 69 105 71 100C83 99 92 89 92 77C92 69 88 62 82 58C84 54 85 50 85 45C85 30 75 20 60 20Z" stroke="#E6D5FF" stroke-width="2" fill="none"/>
+                <circle cx="50" cy="50" r="3" fill="#E6D5FF"/>
+                <circle cx="70" cy="50" r="3" fill="#E6D5FF"/>
+                <circle cx="60" cy="65" r="3" fill="#E6D5FF"/>
+            </svg>
+        </div>
+        
+        <div class="deco-icon deco-lightning">
+            <svg width="100" height="140" viewBox="0 0 100 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M55 10L25 70H50L45 130L85 60H55L55 10Z" stroke="#E6D5FF" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        
+        <div class="deco-icon deco-globe">
+            <svg width="110" height="110" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="55" cy="55" r="40" stroke="#D4F1E8" stroke-width="2" fill="none"/>
+                <ellipse cx="55" cy="55" rx="15" ry="40" stroke="#D4F1E8" stroke-width="2" fill="none"/>
+                <line x1="15" y1="55" x2="95" y2="55" stroke="#D4F1E8" stroke-width="2"/>
+                <path d="M55 15C55 15 70 30 70 55C70 80 55 95 55 95" stroke="#D4F1E8" stroke-width="2" fill="none"/>
+                <path d="M55 15C55 15 40 30 40 55C40 80 55 95 55 95" stroke="#D4F1E8" stroke-width="2" fill="none"/>
+            </svg>
+        </div>
+
+        <header class="home-header">
+            <h1>Costruiamo il tuo <span class="highlight">futuro</span> digitale</h1>
+            <p class="subtitle">Qual è il tuo settore di attività?</p>
+        </header>
+
+        <div class="sectors-grid">
+            <div class="sector-card" data-sector="ristorazione">
+                <div class="sector-icon">
+                    <i data-lucide="utensils"></i>
+                </div>
+                <h2>Ristorazione</h2>
+            </div>
+
+            <div class="sector-card" data-sector="hospitality">
+                <div class="sector-icon">
+                    <i data-lucide="home"></i>
+                </div>
+                <h2>Ricettività e Hospitality</h2>
+            </div>
+
+            <div class="sector-card" data-sector="sport">
+                <div class="sector-icon">
+                    <i data-lucide="dumbbell"></i>
+                </div>
+                <h2>Sport e Fitness</h2>
+            </div>
+
+            <div class="sector-card" data-sector="logistica">
+                <div class="sector-icon">
+                    <i data-lucide="truck"></i>
+                </div>
+                <h2>Logistica e Trasporti</h2>
+            </div>
+
+            <div class="sector-card" data-sector="commercio">
+                <div class="sector-icon">
+                    <i data-lucide="shopping-cart"></i>
+                </div>
+                <h2>Commercio</h2>
+            </div>
+
+            <div class="sector-card" data-sector="professionali">
+                <div class="sector-icon">
+                    <i data-lucide="briefcase"></i>
+                </div>
+                <h2>Servizi Professionali</h2>
+            </div>
+
+            <div class="sector-card" data-sector="salute">
+                <div class="sector-icon">
+                    <i data-lucide="activity"></i>
+                </div>
+                <h2>Salute e Benessere</h2>
+            </div>
+
+            <div class="sector-card" data-sector="formazione">
+                <div class="sector-icon">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <h2>Centri di Formazione</h2>
+            </div>
+
+            <div class="sector-card" data-sector="manifattura">
+                <div class="sector-icon">
+                    <i data-lucide="factory"></i>
+                </div>
+                <h2>Manifattura</h2>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/home.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
